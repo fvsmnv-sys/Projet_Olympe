@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OLYMPE — Questionnaire Athlètes</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&family=Helvetica+Neue:wght@400;700&display=swap" rel="stylesheet">
+<script>
+  // ✅ SheetDB — connecté à votre Google Sheet
+  var SHEETDB_API = 'https://sheetdb.io/api/v1/h12bdzqkjwrho';
+</script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy: #002244;
+    --navy-dark: #001530;
+    --navy-mid: #003366;
+    --navy-light: #E8EDF4;
+    --navy-xlight: #F2F5FA;
+    --red: #CC0000;
+    --red-dark: #990000;
+    --red-light: #FCEAEA;
+    --white: #f0EFEB;
+    --white-pure: #FFFFFF;
+    --gray-bg: #F5F6FA;
+    --gray-border: #D8DCE8;
+    --gray-mid: #94A0B8;
+    --text-main: #002244;
+    --text-muted: #6B7A99;
+    --shadow: 0 2px 16px rgba(0,34,68,0.10);
+    --shadow-lg: 0 8px 40px rgba(0,34,68,0.15);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Roboto', sans-serif;
+    background: #ECEEF4;
+    background-image: repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(0,34,68,0.03) 39px, rgba(0,34,68,0.03) 40px),
+                      repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(0,34,68,0.03) 39px, rgba(0,34,68,0.03) 40px);
+    min-height: 100vh;
+    padding: 2rem 1rem 4rem;
+    color: var(--text-main);
+  }
+
+  .container { max-width: 720px; margin: 0 auto; }
+
+  /* ─── HEADER ─── */
+  .card-header {
+    background: var(--navy);
+    border-radius: 16px 16px 0 0;
+    padding: 2rem 2.5rem 1.8rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .card-header::before {
+    content: '';
+    position: absolute;
+    right: -60px; top: -60px;
+    width: 240px; height: 240px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(204,0,0,0.22) 0%, transparent 70%);
+  }
+  .card-header::after {
+    content: '';
+    position: absolute;
+    left: -30px; bottom: -40px;
+    width: 160px; height: 160px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,255,255,0.04) 0%, transparent 70%);
+  }
+
+  .logo-row { display: flex; align-items: center; gap: 14px; margin-bottom: 1.5rem; position: relative; z-index: 1; }
+  .logo-badge {
+    width: 48px; height: 48px; border-radius: 50%;
+    background: var(--red); display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; box-shadow: 0 0 0 3px rgba(204,0,0,0.3);
+  }
+  .logo-badge svg { width: 26px; height: 26px; fill: white; }
+  .logo-name { font-size: 26px; font-weight: 900; color: white; letter-spacing: 2px; line-height: 1; }
+  .logo-name span { color: var(--red); }
+  .logo-tagline { font-size: 9px; color: rgba(255,255,255,0.5); letter-spacing: 3px; text-transform: uppercase; margin-top: 3px; }
+
+  .header-title { font-size: 20px; font-weight: 700; color: white; margin-bottom: 6px; position: relative; z-index: 1; }
+  .header-desc { font-size: 12.5px; color: rgba(255,255,255,0.6); line-height: 1.7; position: relative; z-index: 1; }
+
+  /* ─── PROGRESS ─── */
+  .progress-bar-wrap {
+    background: var(--navy-dark);
+    padding: 1rem 2.5rem;
+    display: flex; align-items: center; gap: 1rem;
+  }
+  .progress-track { flex: 1; height: 5px; background: rgba(255,255,255,0.12); border-radius: 3px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--red); border-radius: 3px; transition: width .5s cubic-bezier(.4,0,.2,1); width: 0%; }
+  .progress-meta { display: flex; justify-content: space-between; padding: .5rem 2.5rem; background: var(--navy-dark); }
+  .prog-section { font-size: 11px; color: rgba(255,255,255,0.5); font-weight: 500; letter-spacing: 1px; }
+  .prog-count { font-size: 11px; color: rgba(255,255,255,0.4); }
+
+  /* ─── NAV TABS ─── */
+  .nav-tabs {
+    background: var(--navy-mid);
+    display: flex; overflow-x: auto;
+    scrollbar-width: none;
+    padding: 0 1.5rem;
+    gap: 0;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .nav-tabs::-webkit-scrollbar { display: none; }
+  .nav-tab {
+    padding: 10px 14px; font-size: 11px; font-weight: 500;
+    color: rgba(255,255,255,0.4); cursor: pointer;
+    border-bottom: 2.5px solid transparent;
+    white-space: nowrap; transition: all .15s;
+    font-family: 'Roboto', sans-serif;
+    text-transform: uppercase; letter-spacing: 0.5px;
+    user-select: none;
+  }
+  .nav-tab:hover { color: rgba(255,255,255,0.7); }
+  .nav-tab.active { color: white; border-bottom-color: var(--red); }
+  .nav-tab.done { color: rgba(204,0,0,0.7); }
+  .nav-tab.done::after { content: ' ✓'; font-size: 9px; }
+
+  /* ─── BODY ─── */
+  .card-body { background: var(--gray-bg); padding: 1.8rem 2.5rem; border: 1px solid var(--gray-border); border-top: none; }
+
+  .section-block { display: none; animation: fadeIn .25s ease; }
+  .section-block.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  .section-heading {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 1.5rem;
+  }
+  .section-heading .sect-badge {
+    background: var(--navy); color: white;
+    font-size: 9px; font-weight: 700; letter-spacing: 2px;
+    padding: 4px 10px; border-radius: 20px; text-transform: uppercase; white-space: nowrap;
+  }
+  .section-heading::after { content: ''; flex: 1; height: 1px; background: var(--gray-border); }
+
+  /* ─── QUESTION CARD ─── */
+  .q-card {
+    background: var(--white-pure); border-radius: 12px;
+    border: 0.5px solid var(--gray-border);
+    padding: 1.2rem 1.4rem; margin-bottom: 12px;
+    transition: box-shadow .2s;
+  }
+  .q-card:hover { box-shadow: var(--shadow); }
+  .q-card.conditional { border-left: 3px solid var(--red); background: #FFFBFB; }
+
+  .q-header { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 12px; }
+  .q-badge {
+    background: var(--navy); color: white;
+    font-size: 10px; font-weight: 700;
+    padding: 3px 8px; border-radius: 20px;
+    flex-shrink: 0; margin-top: 1px; min-width: 30px; text-align: center;
+    letter-spacing: 0.3px;
+  }
+  .q-badge.cond { background: var(--red); }
+  .q-text { font-size: 14px; font-weight: 500; color: var(--text-main); line-height: 1.5; }
+  .q-multi-hint { font-size: 11px; color: var(--text-muted); font-weight: 400; margin-left: 40px; margin-bottom: 8px; }
+  .q-scale-hint { font-size: 11px; color: var(--text-muted); margin-left: 40px; margin-bottom: 10px; }
+
+  /* ─── OPTIONS ─── */
+  .opts { display: flex; flex-direction: column; gap: 7px; margin-left: 40px; }
+  .opt {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 13px; border: 0.5px solid var(--gray-border);
+    border-radius: 9px; cursor: pointer;
+    transition: all .12s; background: white; user-select: none;
+  }
+  .opt:hover { background: var(--navy-xlight); border-color: var(--navy); }
+  .opt.sel { background: var(--navy-light); border-color: var(--navy); border-width: 1.5px; }
+  .opt-dot {
+    width: 15px; height: 15px; border-radius: 50%;
+    border: 1.5px solid var(--gray-border); flex-shrink: 0;
+    transition: all .12s; background: white;
+  }
+  .opt.sel .opt-dot { background: var(--navy); border-color: var(--navy); }
+  .opt-dot.sq { border-radius: 4px; }
+  .opt.sel .opt-dot.sq { background: var(--navy); border-color: var(--navy); }
+  .opt-text { font-size: 13.5px; color: var(--text-main); line-height: 1.4; }
+
+  /* ─── CONDITIONAL BLOCK ─── */
+  .cond-wrap {
+    display: none; margin-top: 12px; margin-left: 40px;
+    padding: 12px 14px; background: var(--red-light);
+    border-radius: 9px; border: 1px dashed rgba(204,0,0,0.3);
+  }
+  .cond-wrap.show { display: block; animation: fadeIn .2s ease; }
+  .cond-label {
+    font-size: 10.5px; color: var(--red); font-weight: 700;
+    letter-spacing: 0.5px; margin-bottom: 8px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .cond-label::before { content: '↳'; font-size: 13px; }
+  .cond-opts { display: flex; flex-direction: column; gap: 6px; }
+  .cond-opt {
+    display: flex; align-items: center; gap: 9px;
+    padding: 8px 12px; border: 0.5px solid rgba(204,0,0,0.2);
+    border-radius: 8px; cursor: pointer;
+    transition: all .12s; background: white; user-select: none;
+  }
+  .cond-opt:hover { background: #FFF0F0; border-color: var(--red); }
+  .cond-opt.sel { background: #FCEAEA; border-color: var(--red); border-width: 1.5px; }
+  .cond-opt-dot { width: 13px; height: 13px; border-radius: 50%; border: 1.5px solid rgba(204,0,0,0.3); flex-shrink: 0; background: white; }
+  .cond-opt.sel .cond-opt-dot { background: var(--red); border-color: var(--red); }
+  .cond-opt-text { font-size: 13px; color: var(--text-main); }
+
+  /* ─── SCALE ─── */
+  .scale-wrap { margin-left: 40px; }
+  .scale-header-row {
+    display: grid; grid-template-columns: 1fr repeat(5, 38px); gap: 6px;
+    margin-bottom: 5px;
+  }
+  .scale-header-row span { font-size: 10px; color: var(--text-muted); text-align: center; font-weight: 500; }
+  .scale-items { display: flex; flex-direction: column; gap: 7px; }
+  .scale-row { display: grid; grid-template-columns: 1fr repeat(5, 38px); gap: 6px; align-items: center; }
+  .scale-item-label { font-size: 13px; color: var(--text-main); }
+  .s-btn {
+    width: 38px; height: 38px; border: 0.5px solid var(--gray-border);
+    border-radius: 8px; background: white; cursor: pointer;
+    font-size: 12px; font-weight: 500; color: var(--text-muted);
+    transition: all .12s; font-family: 'Roboto', sans-serif;
+  }
+  .s-btn:hover { background: var(--navy-light); border-color: var(--navy); color: var(--navy); }
+  .s-btn.sel { background: var(--navy); border-color: var(--navy); color: white; font-weight: 700; }
+
+  /* ─── NAVIGATION ─── */
+  .nav-row {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: 1.5rem; padding-top: 1.2rem;
+    border-top: 1px solid var(--gray-border);
+  }
+  .btn-prev {
+    padding: 10px 22px; background: white;
+    border: 1px solid var(--gray-border); border-radius: 9px;
+    font-size: 13px; color: var(--text-muted); cursor: pointer;
+    font-family: 'Roboto', sans-serif; transition: all .12s;
+    font-weight: 500;
+  }
+  .btn-prev:hover { background: var(--navy-xlight); border-color: var(--navy); color: var(--navy); }
+  .btn-prev:disabled { opacity: .35; cursor: not-allowed; }
+  .step-info { font-size: 12px; color: var(--text-muted); font-weight: 500; }
+  .btn-next {
+    padding: 10px 28px; background: var(--navy);
+    border: none; border-radius: 9px; font-size: 13px; font-weight: 700;
+    color: white; cursor: pointer; font-family: 'Roboto', sans-serif;
+    transition: all .12s; letter-spacing: 0.3px;
+  }
+  .btn-next:hover { background: var(--navy-dark); transform: translateY(-1px); box-shadow: 0 4px 14px rgba(0,34,68,0.3); }
+  .btn-submit {
+    padding: 11px 32px; background: var(--red);
+    border: none; border-radius: 9px; font-size: 13px; font-weight: 700;
+    color: white; cursor: pointer; font-family: 'Roboto', sans-serif;
+    transition: all .12s;
+  }
+  .btn-submit:hover { background: var(--red-dark); transform: translateY(-1px); box-shadow: 0 4px 14px rgba(204,0,0,0.35); }
+  .btn-submit:disabled { opacity: .6; cursor: not-allowed; transform: none; box-shadow: none; }
+
+  /* ─── SENDING STATE ─── */
+  .send-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,34,68,0.55); backdrop-filter: blur(4px);
+    z-index: 999; align-items: center; justify-content: center;
+  }
+  .send-overlay.show { display: flex; }
+  .send-box {
+    background: white; border-radius: 16px; padding: 2.5rem 3rem;
+    text-align: center; box-shadow: 0 20px 60px rgba(0,34,68,0.3);
+    max-width: 340px; width: 90%;
+  }
+  .send-spinner {
+    width: 48px; height: 48px; border: 4px solid var(--gray-border);
+    border-top-color: var(--navy); border-radius: 50%;
+    animation: spin .8s linear infinite; margin: 0 auto 1rem;
+  }
+  .send-box h3 { font-size: 16px; font-weight: 700; color: var(--navy); margin-bottom: .4rem; }
+  .send-box p { font-size: 13px; color: var(--text-muted); }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .send-success { display: none; }
+  .send-success .send-icon {
+    width: 52px; height: 52px; background: #E1F5EE; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem;
+  }
+  .send-success .send-icon svg { width: 26px; height: 26px; fill: #0F6E56; }
+  .send-error { display: none; }
+  .send-error .send-icon {
+    width: 52px; height: 52px; background: var(--red-light); border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem;
+  }
+  .send-error .send-icon svg { width: 26px; height: 26px; fill: var(--red); }
+
+  /* ─── SETUP BANNER ─── */
+
+  /* ─── FOOTER ─── */
+  .card-footer {
+    background: var(--navy-dark); border-radius: 0 0 16px 16px;
+    padding: .9rem 2.5rem;
+    display: flex; justify-content: space-between; align-items: center;
+    border-top: 2px solid var(--red);
+  }
+  .footer-brand { font-size: 10px; color: rgba(255,255,255,0.35); letter-spacing: 1.5px; text-transform: uppercase; }
+  .footer-privacy { font-size: 10px; color: rgba(255,255,255,0.35); display: flex; align-items: center; gap: 5px; }
+  .footer-privacy svg { width: 11px; height: 11px; fill: rgba(255,255,255,0.35); flex-shrink: 0; }
+
+  /* ─── THANKS ─── */
+  .thanks-screen {
+    display: none; text-align: center;
+    padding: 3rem 2rem; animation: fadeIn .4s ease;
+  }
+  .thanks-screen.show { display: block; }
+  .thanks-icon-wrap {
+    width: 72px; height: 72px; background: var(--navy);
+    border-radius: 50%; margin: 0 auto 1.2rem;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 0 0 8px rgba(0,34,68,0.1);
+  }
+  .thanks-icon-wrap svg { width: 34px; height: 34px; fill: white; }
+  .thanks-screen h2 { font-size: 20px; font-weight: 700; color: var(--navy); margin-bottom: .5rem; }
+  .thanks-screen p { font-size: 13.5px; color: var(--text-muted); line-height: 1.7; max-width: 400px; margin: 0 auto 1.5rem; }
+  .btn-export-csv {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 11px 26px; background: var(--red);
+    border: none; border-radius: 9px; font-size: 13px; font-weight: 700;
+    color: white; cursor: pointer; font-family: 'Roboto', sans-serif;
+    text-decoration: none; transition: all .12s;
+  }
+  .btn-export-csv:hover { background: var(--red-dark); }
+  .btn-export-csv svg { width: 16px; height: 16px; fill: white; }
+
+  /* ─── ADMIN PANEL ─── */
+  .admin-panel {
+    margin-top: 2rem; background: var(--white-pure);
+    border-radius: 16px; border: 1px solid var(--gray-border);
+    box-shadow: var(--shadow); overflow: hidden;
+  }
+  .admin-header {
+    background: var(--navy); color: white;
+    padding: 1rem 1.5rem; display: flex; align-items: center; justify-content: space-between;
+  }
+  .admin-header h3 { font-size: 14px; font-weight: 700; letter-spacing: 0.5px; }
+  .admin-actions { display: flex; gap: 8px; }
+  .btn-admin {
+    padding: 6px 14px; border-radius: 7px; font-size: 11px; font-weight: 700;
+    cursor: pointer; font-family: 'Roboto', sans-serif; border: none;
+    transition: all .12s;
+  }
+  .btn-export { background: var(--red); color: white; }
+  .btn-export:hover { background: var(--red-dark); }
+  .btn-clear { background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.7); border: 1px solid rgba(255,255,255,0.15); }
+  .btn-clear:hover { background: rgba(255,255,255,0.2); color: white; }
+  .admin-body { padding: 1.2rem 1.5rem; }
+  .admin-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 1rem; }
+  .stat-card { background: var(--gray-bg); border-radius: 10px; padding: .9rem; text-align: center; border: 0.5px solid var(--gray-border); }
+  .stat-val { font-size: 26px; font-weight: 900; color: var(--navy); }
+  .stat-lbl { font-size: 10px; color: var(--text-muted); letter-spacing: 1px; text-transform: uppercase; margin-top: 2px; }
+  .responses-list { max-height: 320px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+  .resp-item {
+    background: var(--gray-bg); border-radius: 9px; padding: .8rem 1rem;
+    border: 0.5px solid var(--gray-border); cursor: pointer;
+    transition: all .12s;
+  }
+  .resp-item:hover { background: var(--navy-light); border-color: var(--navy); }
+  .resp-meta { display: flex; justify-content: space-between; align-items: center; }
+  .resp-id { font-size: 11px; font-weight: 700; color: var(--navy); }
+  .resp-date { font-size: 10px; color: var(--text-muted); }
+  .resp-preview { font-size: 11px; color: var(--text-muted); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .no-data { text-align: center; padding: 2rem; color: var(--text-muted); font-size: 13px; }
+  .no-data svg { width: 40px; height: 40px; fill: var(--gray-border); display: block; margin: 0 auto 8px; }
+
+  @media (max-width: 600px) {
+    body { padding: 0; }
+    .card-header, .card-body { padding: 1.4rem 1.2rem; }
+    .progress-bar-wrap, .progress-meta { padding-left: 1.2rem; padding-right: 1.2rem; }
+    .card-footer { padding: .8rem 1.2rem; }
+    .opts, .scale-wrap, .q-multi-hint, .q-scale-hint, .cond-wrap { margin-left: 0; }
+    .scale-header-row, .scale-row { grid-template-columns: 1fr repeat(5, 32px); }
+    .s-btn { width: 32px; height: 32px; font-size: 11px; }
+    .admin-stats { grid-template-columns: repeat(3,1fr); }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- OVERLAY D'ENVOI -->
+  <div class="send-overlay" id="send-overlay">
+    <div class="send-box">
+      <div id="send-loading">
+        <div class="send-spinner"></div>
+        <h3>Envoi en cours…</h3>
+        <p>Vos réponses sont transmises en toute sécurité.</p>
+      </div>
+      <div class="send-success" id="send-success">
+        <div class="send-icon"><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg></div>
+        <h3>Réponses envoyées !</h3>
+        <p>Vous allez recevoir un email de confirmation.</p>
+      </div>
+      <div class="send-error" id="send-error">
+        <div class="send-icon"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg></div>
+        <h3>Erreur d'envoi</h3>
+        <p id="send-error-msg">Vos réponses sont sauvegardées localement.</p>
+        <p id="send-error-detail" style="font-size:11px;color:#999;margin-top:6px;word-break:break-all;"></p>
+        <button onclick="closeOverlay()" style="margin-top:1rem;padding:8px 20px;background:var(--navy);color:white;border:none;border-radius:8px;cursor:pointer;font-family:'Roboto',sans-serif;font-weight:600;font-size:13px">Fermer et continuer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FORMULAIRE -->
+  <div id="form-wrap">
+    <!-- Header -->
+    <div class="card-header">
+      <div class="logo-row">
+        <div class="logo-badge">
+          <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+        </div>
+        <div>
+          <div class="logo-name">OL<span>Y</span>MPE</div>
+          <div class="logo-tagline">Conseil Lean pour le Sport</div>
+        </div>
+      </div>
+      <div class="header-title">Questionnaire — Athlètes de haut niveau</div>
+      <div class="header-desc">Sport de haut niveau &amp; amélioration continue · Projet OLYMPE 2025 · Vos réponses sont anonymes · Durée estimée : 5–7 min</div>
+    </div>
+
+    <!-- Progress -->
+    <div class="progress-bar-wrap">
+      <div class="progress-track"><div class="progress-fill" id="pbar"></div></div>
+    </div>
+    <div class="progress-meta">
+      <span class="prog-section" id="prog-section">Section 1 — Profil</span>
+      <span class="prog-count" id="prog-count">1 / 7</span>
+    </div>
+
+    <!-- Nav tabs -->
+    <div class="nav-tabs" id="nav-tabs">
+      <div class="nav-tab active" data-idx="0">Profil</div>
+      <div class="nav-tab" data-idx="1">Suivi</div>
+      <div class="nav-tab" data-idx="2">Amélioration</div>
+      <div class="nav-tab" data-idx="3">Récupération</div>
+      <div class="nav-tab" data-idx="4">Relation</div>
+      <div class="nav-tab" data-idx="5">Mental</div>
+      <div class="nav-tab" data-idx="6">Besoins</div>
+    </div>
+
+    <!-- Body -->
+    <div class="card-body">
+
+      <!-- ── SECTION 1 ── -->
+      <div class="section-block active" id="sec0">
+        <div class="section-heading"><span class="sect-badge">Section 1 · Profil</span></div>
+
+        <div class="q-card">
+          <div class="q-header"><span class="q-badge">Q1</span><span class="q-text">Quel est votre genre ?</span></div>
+          <div class="opts" id="q1">
+            <div class="opt" onclick="pick('q1',this)"><div class="opt-dot"></div><span class="opt-text">Homme</span></div>
+            <div class="opt" onclick="pick('q1',this)"><div class="opt-dot"></div><span class="opt-text">Femme</span></div>
+            <div class="opt" onclick="pick('q1',this)"><div class="opt-dot"></div><span class="opt-text">Autre / préfère ne pas répondre</span></div>
+          </div>
+        </div>
+
+        <div class="q-card">
+          <div class="q-header"><span class="q-badge">Q2</span><span class="q-text">Quelle est votre tranche d'âge ?</span></div>
+          <div class="opts" id="q2">
+            <div class="opt" onclick="pick('q2',this)"><div class="opt-dot"></div><span class="opt-text">Moins de 18 ans</span></div>
+            <div class="opt" onclick="pick('q2',this)"><div class="opt-dot"></div><span class="opt-text">18 à 25 ans</span></div>
+            <div class="opt" onclick="pick('q2',this)"><div class="opt-dot"></div><span class="opt-text">26 à 35 ans</span></div>
+            <div class="opt" onclick="pick('q2',this)"><div class="opt-dot"></div><span class="opt-text">Plus de 35 ans</span></div>
+          </div>
+        </div>
+
+        <div class="q-card">
+          <div class="q-header"><span class="q-badge">Q3</span><span class="q-text">Quelle est votre discipline sportive principale ?</span></div>
+          <div class="opts" id="q3">
+            <div class="opt" onclick="pick('q3',this)"><div class="opt-dot"></div><span class="opt-text">Sports collectifs (football, rugby, basket…)</span></div>
+            <div class="opt" onclick="pick('q3',this)"><div class="opt-dot"></div><span class="opt-text">Sports individuels (tennis, athlétisme…)</span></div>
+            <div class="opt" onclick="pick('q3',this)"><div class="opt-dot"></div><span class="opt-text">Sports de combat (judo, boxe…)</span></div>
+            <div class="opt" onclick="pick('q3',this)"><div class="opt-dot"></div><span class="opt-text">Sports d'endurance (cyclisme, triathlon…)</span></div>
+          </div>
+        </div>
+
+        <div class="q-card">
+          <div class="q-header"><span class="q-badge">Q4</span><span class="q-text">Quel est votre niveau de pratique ?</span></div>
+          <div class="opts" id="q4">
+            <div class="opt" onclick="pick('q4',this)"><div class="opt-dot"></div><span class="opt-text">Amateur ou loisir</span></div>
+            <div class="opt" onclick="pick('q4',this)"><div class="opt-dot"></div><span class="opt-text">Compétitions régionales</span></div>
+            <div class="opt" onclick="pick('q4',this)"><div class="opt-dot"></div><span class="opt-text">Compétitions nationales</span></div>
+            <div class="opt" onclick="pick('q4',this)"><div class="opt-dot"></div><span class="opt-text">Haut niveau ou professionnel</span></div>
+          </div>
+        </div>
+
+        <div class="q-card">
+          <div class="q-header"><span class="q-badge">Q5</span><span class="q-text">Depuis combien de temps pratiquez-vous votre sport de manière régulière ?</span></div>
+          <div class="opts" id="q5">
+            <div class="opt" onclick="pick('q5',this)"><div class="opt-dot"></div><span class="opt-text">Moins de 2 ans</span></div>
+            <div class="opt" onclick="pick('q5',this)"><div class="opt-dot"></div><span class="opt-text">Entre 2 et 5 ans</span></div>
+            <div class="opt" onclick="pick('q5',this)"><div class="opt-dot"></div><span class="opt-text">Entre 6 et 10 ans</span></div>
+            <div class="opt" onclick="pick('q5',this)"><div class="opt-dot"></div><span class="opt-text">Plus de 10 ans</span></div>
+          </div>
+        </div>
+
+        <div class="q-card">
+          <div class="q-header"><span class="q-badge">Q6</span><span class="q-text">Combien d'heures vous entraînez-vous en moyenne par semaine ?</span></div>
+          <div class="opts" id="q6">
+            <div class="opt" onclick="pick('q6',this)"><div class="opt-dot"></div><span class="opt-text">Moins de 5 heures</span></div>
+            <div class="opt" onclick="pick('q6',this)"><div class="opt-dot"></div><span class="opt-text">Entre 5 et 10 heures</span></div>
+            <div class="opt" onclick="pick('q6',this)"><div class="opt-dot"></div><span class="opt-text">Entre 10 et 15 heures</span></div>
+            <div class="opt" onclick="pick('q6',this)"><div class="opt-dot"></div><span class="opt-text">Entre 15 et 20 heures</span></div>
+            <div class="opt" onclick="pick('q6',this)"><div class="opt-dot"></div><span class="opt-text">Plus de 20 heures</span></div>
+          </div>
+        </div>
+
+        <div class="q-card">
+          <div class="q-header"><span class="q-badge">Q7</span><span class="q-text">Votre activité sportive est-elle votre activité principale aujourd'hui ?</span></div>
+          <div class="opts" id="q7">
+            <div class="opt" onclick="pick('q7',this)"><div class="opt-dot"></div><span class="opt-text">Oui, c'est mon activité principale</span></div>
+            <div class="opt" onclick="pick('q7',this)"><div class="opt-dot"></div><span class="opt-text">Non, j'ai une activité (études ou travail) en parallèle</span></div>
+          </div>
+        </div>
+
+        <div class="q-card">
+          <div class="q-header"><span class="q-badge">Q8</span><span class="q-text">Depuis combien de temps évoluez-vous dans votre structure actuelle ?</span></div>
+          <div class="opts" id="q8">
+            <div class="opt" onclick="pick('q8',this)"><div class="opt-dot"></div><span class="opt-text">Moins d'un an</span></div>
+            <div class="opt" onclick="pick('q8',this)"><div class="opt-dot"></div><span class="opt-text">Entre 1 et 3 ans</span></div>
+            <div class="opt" onclick="pick('q8',this)"><div class="opt-dot"></div><span class="opt-text">Entre 3 et 5 ans</span></div>
+            <div class="opt" onclick="pick('q8',this)"><div class="opt-dot"></div><span class="opt-text">Plus de 5 ans</span></div>
+          </div>
+        </div>
+
+        <div class="q-card">
+          <div class="q-header"><span class="q-badge">Q9</span><span class="q-text">Dans votre structure, l'encadrement est-il composé d'un staff complet (coach, préparateur physique, médical…) ?</span></div>
+          <div class="opts" id="q9">
+            <div class="opt" onclick="pick('q9',this)"><div class="opt-dot"></div><span class="opt-text">Oui, complètement structuré</span></div>
+            <div class="opt" onclick="pick('q9',this)"><div class="opt-dot"></div><span class="opt-text">Partiellement structuré</span></div>
+            <div class="opt" onclick="pick('q9',this)"><div class="opt-dot"></div><span class="opt-text">Non, encadrement limité</span></div>
+          </div>
+        </div>
+
+        <div class="q-card">
+          <div class="q-header"><span class="q-badge">Q10</span><span class="q-text">Votre pratique se fait-elle principalement en individuel ou en équipe ?</span></div>
+          <div class="opts" id="q10">
+            <div class="opt" onclick="pick('q10',this)"><div class="opt-dot"></div><span class="opt-text">Principalement en équipe</span></div>
+            <div class="opt" onclick="pick('q10',this)"><div class="opt-dot"></div><span class="opt-text">Principalement en individuel</span></div>
+            <div class="opt" onclick="pick('q10',this)"><div class="opt-dot"></div><span class="opt-text">Un mélange des deux</span></div>
+          </div>
+        </div>
+
+        <div class="nav-row">
+          <button class="btn-prev" disabled>← Précédent</button>
+          <span class="step-info">1 / 7</span>
+          <button class="btn-next" onclick="goSec(1)">Suivant →</button>
+        </div>
+      </div>
+
+      <!-- ── SECTION 2 ── -->
+      <div class="section-block" id="sec1">
+        <div class="section-heading"><span class="sect-badge">Section 2 · Suivi &amp; performance</span></div>
+
+        <div class="q-card">
+          <div class="q-header"><span class="q-badge">Q11</span><span class="q-text">Avez-vous des objectifs clairement définis avec votre coach ?</span></div>
+          <div class="opts" id="q11">
+            <div class="opt" onclick="pick('q11',this)"><div class="opt-dot"></div><span class="opt-text">Oui, très clairs</span></div>
+            <div class="opt" onclick="pick('q11',this)"><div class="opt-dot"></div><span class="opt-text">Oui, mais pas toujours précis</span></div>
+            <div class="opt" onclick="pick('q11',this)"><div class="opt-dot"></div><span class="opt-text">Non</span></div>
+          </div>
+        </div>
+
+        <div class="q-card">
+          <div class="q-header"><span class="q-badge">Q12</span><span class="q-text">Recevez-vous des retours sur vos performances ?</span></div>
+          <div class="opts" id="q12" data-cond="q12b-wrap" data-cond-vals="Rarement|Jamais">
+            <div class="opt" onclick="pick('q12',this)"><div class="opt-dot"></div><span class="opt-text">Très régulièrement</span></div>
+            <div class="opt" onclick="pick('q12',this)"><div class="opt-dot"></div><span class="opt-text">Parfois</span></div>
+            <div class="opt" onclick="pick('q12',this)"><div class="opt-dot"></div><span class="opt-text">Rarement</span></div>
+            <div class="opt" onclick="pick('q12',this)"><div class="opt-dot"></div><span class="opt-text">Jamais</span></div>
+          </div>
+          <div class="cond-wrap" id="q12b-wrap">
+            <div class="cond-label">Si Rarement ou Jamais</div>
+            <div class="q-header" style="margin-bottom:8px"><span class="q-badge cond">Q12b</span><span class="q-text" style="font-size:13.5px">Cela vous pose-t-il problème ?</span></div>
+            <div class="cond-opts" id="q12b">
+              <div class="cond-opt" onclick="condPick('q12b',this)"><div class="cond-opt-dot"></div><span class="cond-opt-text">Oui</span></div>
+              <div class="cond-opt" onclick="condPick('q12b',this)"><div class="cond-opt-dot"></div><span class="cond-opt-text">Un peu</span></div>
+              <div class="cond-opt" onclick="condPick('q12b',this)"><div class="cond-opt-dot"></div><span class="cond-opt-text">Non</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="q-card">
+          <div class="q-header"><span class="q-badge">Q13</span><span class="q-text">Quels outils sont utilisés pour suivre votre performance ?</span></div>
+          <div class="q-multi-hint">2 réponses maximum</div>
+          <div class="opts" id="q13">
+            <div class="opt" onclick="multiPick('q13',this,2)"><div class="opt-dot sq"></div><span class="opt-text">Statistiques chiffrées</span></div>
+            <div class="opt" onclick="multiPick('q13',this,2)"><div class="opt-dot sq"></div><span class="opt-text">Analyse vidéo</span></div>
+            <div class="opt" onclick="multiPick('q13',this,2)"><div class="opt-dot sq"></div><span class="opt-text">GPS ou capteurs physiques</span></div>
+            <div class="opt" onclick="multiPick('q13',this,2)"><div class="opt-dot sq"></div><span class="opt-text">Journal d'entraînement</span></div>
+            <div class="opt" onclick="multiPick('q13',this,2)"><div class="opt-dot sq"></div><span class="opt-text">Ressenti ou observation du coach</span></div>
+            <div class="opt" onclick="multiPick('q13',this,2)"><div class="opt-dot sq"></div><span class="opt-text">Aucun outil formel</span></div>
+            <div class="opt" onclick="multiPick('q13',this,2)"><div class="opt-dot sq"></div><span class="opt-text">Autre</span></div>
+          </div>
+        </div>
+
+        <div class="q-card">
+          <div class="q-header"><span class="q-badge">Q14</span><span class="q-text">À quelle fréquence vos performances sont-elles analysées après une compétition ?</span></div>
+          <div class="opts" id="q14">
+            <div class="opt" onclick="pick('q14',this)"><div class="opt-dot"></div><span class="opt-text">Systématiquement</span></div>
+            <div class="opt" onclick="pick('q14',this)"><div class="opt-dot"></div><span class="opt-text">Souvent</span></div>
+            <div class="opt" onclick="pick('q14',this)"><div class="opt-dot"></div><span class="opt-text">Rarement</span></div>
+            <div class="opt" onclick="pick('q14',this)"><div class="opt-dot"></div><span class="opt-text">Jamais</span></div>
+          </div>
+        </div>
+
+        <div class="q-card">
+          <div class="q-header"><span class="q-badge">Q15</span><span class="q-text">Quelle importance accordez-vous à ces éléments pour votre performance ?</span></div>
+          <div class="q-scale-hint">1 = pas important · 5 = essentiel</div>
+          <div class="scale-wrap">
+            <div class="scale-header-row"><span></span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div>
+            <div class="scale-items">
+              <div class="scale-row"><span class="scale-item-label">Préparation physique</span><button class="s-btn" onclick="scl('q15a',this)">1</button><button class="s-btn" onclick="scl('q15a',this)">2</button><button class="s-btn" onclick="scl('q15a',this)">3</button><button class="s-btn" onclick="scl('q15a',this)">4</button><button class="s-btn" onclick="scl('q15a',this)">5</button></div>
+              <div class="scale-row"><span class="scale-item-label">Préparation mentale</span><button class="s-btn" onclick="scl('q15b',this)">1</button><button class="s-btn" onclick="scl('q15b',this)">2</button><button class="s-btn" onclick="scl('q15b',this)">3</button><button class="s-btn" onclick="scl('q15b',this)">4</button><button class="s-btn" onclick="scl('q15b',this)">5</button></div>
+              <div class="scale-row"><span class="scale-item-label">Organisation des entraînements</span><button class="s-btn" onclick="scl('q15c',this)">1</button><button class="s-btn" onclick="scl('q15c',this)">2</button><button class="s-btn" onclick="scl('q15c',this)">3</button><button class="s-btn" onclick="scl('q15c',this)">4</button><button class="s-btn" onclick="scl('q15c',this)">5</button></div>
+              <div class="scale-row"><span class="scale-item-label">Qualité du coaching</span><button class="s-btn" onclick="scl('q15d',this)">1</button><button class="s-btn" onclick="scl('q15d',this)">2</button><button class="s-btn" onclick="scl('q15d',this)">3</button><button class="s-btn" onclick="scl('q15d',this)">4</button><button class="s-btn" onclick="scl('q15d',this)">5</button></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="nav-row">
+          <button class="btn-prev" onclick="goSec(0)">← Précédent</button>
+          <span class="step-info">2 / 7</span>
+          <button class="btn-next" onclick="goSec(2)">Suivant →</button>
+        </div>
+      </div>
+
+      <!-- ── SECTION 3 ── -->
+      <div class="section-block" id="sec2">
+        <div class="section-heading"><span class="sect-badge">Section 3 · Amélioration continue</span></div>
+
+        <div class="q-card">
+          <div class="q-header"><span class="q-badge">Q16</span><span class="q-text">Quels éléments sont utilisés dans votre structure pour améliorer la performance ?</span></div>
+          <div class="q-multi-hint">Plusieurs réponses possibles</div>
+          <div class="opts" id="q16">
+            <div class="opt" onclick="multiPick('q16',this)"><div class="opt-dot sq"></div><span class="opt-text">Routines d'exercices spécifiques</span></div>
+            <div class="opt" onclick="multiPick('q16',this)"><div class="opt-dot sq"></div><span class="opt-text">Suivi des performances via indicateurs</span></div>
+            <div class="opt" onclick="multiPick('q16',this)"><div class="opt-dot sq"></div><span class="opt-text">Réunions d'équipe régulières</span></div>
+            <div class="opt" onclick="multiPick('q16',this)"><div class="opt-dot sq"></div><span class="opt-text">Feedback individuel structuré</span></div>
+            <div class="opt" onclick="multiPick('q16',this)"><div class="opt-dot sq"></div><span class="opt-text">Plans d'entraînement personnalisés</span></div>
+            <div class="opt" onclick="multiPick('q16',this)"><div class="opt-dot sq"></div><span class="opt-text">Aucun de ces éléments</span></div>
+            <div class="opt" onclick="multiPick('q16',this)"><div class="opt-dot sq"></div><span class="opt-text">Autre</span></div>
+          </div>
+        </div>
+
+        <div class="q-card">
+          <div class="q-header"><span class="q-badge">Q17</span><span class="q-text">Après un mauvais résultat ou un échec, comment réagit généralement votre coach ?</span></div>
+          <div class="opts" id="q17">
+            <div class="opt" onclick="pick('q17',this)"><div class="opt-dot"></div><span class="opt-text">Il analyse les causes et adapte l'entraînement</span></div>
+            <div class="opt" onclick="pick('q17',this)"><div class="opt-dot"></div><span class="opt-text">Il redouble d'efforts sans modification</span></div>
+            <div class="opt" onclick="pick('q17',this)"><div class="opt-dot"></div><span class="opt-text">Il passe rapidement à autre chose</span></div>
+            <div class="opt" onclick="pick('q17',this)"><div class="opt-dot"></div><span class="opt-text">Il n'existe pas de méthode définie</span></div>
+          </div>
+        </div>
+
+        <div class="q-card">
+          <div class="q-header"><span class="q-badge">Q18</span><span class="q-text">Dans quelle mesure pouvez-vous proposer des idées ou donner votre avis dans votre structure ?</span></div>
+          <div class="opts" id="q18">
+            <div class="opt" onclick="pick('q18',this)"><div class="opt-dot"></div><span class="opt-text">Je suis très impliqué·e, mes idées sont prises en compte</span></div>
+            <div class="opt" onclick="pick('q18',this)"><div class="opt-dot"></div><span class="opt-text">Je peux m'exprimer mais elles sont peu prises en compte</span></div>
+            <div class="opt" onclick="pick('q18',this)"><div class="opt-dot"></div><span class="opt-text">Je peux donner mon avis de manière informelle</span></div>
+            <div class="opt" onclick="pick('q18',this)"><div class="opt-dot"></div><span class="opt-text">Je ne suis pas consulté·e</span></div>
+          </div>
+        </div>
+
+        <div class="nav-row">
+          <button class="btn-prev" onclick="goSec(1)">← Précédent</button>
+          <span class="step-info">3 / 7</span>
+          <button class="btn-next" onclick="goSec(3)">Suivant →</button>
+        </div>
+      </div>
+
+      <!-- ── SECTION 4 ── -->
+      <div class="section-block" id="sec3">
+        <div class="section-heading"><span class="sect-badge">Section 4 · Récupération</span></div>
+
+        <div class="q-card">
+          <div class="q-header"><span class="q-badge">Q19</span><span class="q-text">Pensez-vous récupérer suffisamment entre vos entraînements et compétitions ?</span></div>
+          <div class="opts" id="q19">
+            <div class="opt" onclick="pick('q19',this)"><div class="opt-dot"></div><span class="opt-text">Oui totalement</span></div>
+            <div class="opt" onclick="pick('q19',this)"><div class="opt-dot"></div><span class="opt-text">Plutôt oui</span></div>
+            <div class="opt" onclick="pick('q19',this)"><div class="opt-dot"></div><span class="opt-text">Plutôt non</span></div>
+            <div class="opt" onclick="pick('q19',this)"><div class="opt-dot"></div><span class="opt-text">Pas du tout</span></div>
+          </div>
+        </div>
+
+        <div class="q-card">
+          <div class="q-header"><span class="q-badge">Q20</span><span class="q-text">Vous sentez-vous parfois en état de fatigue importante ?</span></div>
+          <div class="opts" id="q20">
+            <div class="opt" onclick="pick('q20',this)"><div class="opt-dot"></div><span class="opt-text">Oui régulièrement</span></div>
+            <div class="opt" onclick="pick('q20',this)"><div class="opt-dot"></div><span class="opt-text">Oui parfois</span></div>
+            <div class="opt" onclick="pick('q20',this)"><div class="opt-dot"></div><span class="opt-text">Rarement</span></div>
+            <div class="opt" onclick="pick('q20',this)"><div class="opt-dot"></div><span class="opt-text">Jamais</span></div>
+          </div>
+        </div>
+
+        <div class="q-card">
+          <div class="q-header"><span class="q-badge">Q21</span><span class="q-text">Quels signes de fatigue ressentez-vous le plus souvent ?</span></div>
+          <div class="q-multi-hint">2 réponses maximum</div>
+          <div class="opts" id="q21">
+            <div class="opt" onclick="multiPick('q21',this,2)"><div class="opt-dot sq"></div><span class="opt-text">Fatigue physique persistante</span></div>
+            <div class="opt" onclick="multiPick('q21',this,2)"><div class="opt-dot sq"></div><span class="opt-text">Baisse de performance</span></div>
+            <div class="opt" onclick="multiPick('q21',this,2)"><div class="opt-dot sq"></div><span class="opt-text">Manque de motivation</span></div>
+            <div class="opt" onclick="multiPick('q21',this,2)"><div class="opt-dot sq"></div><span class="opt-text">Troubles du sommeil</span></div>
+            <div class="opt" onclick="multiPick('q21',this,2)"><div class="opt-dot sq"></div><span class="opt-text">Douleurs ou blessures</span></div>
+            <div class="opt" onclick="multiPick('q21',this,2)"><div class="opt-dot sq"></div><span class="opt-text">Stress ou irritabilité</span></div>
+          </div>
+        </div>
+
+        <div class="q-card">
+          <div class="q-header"><span class="q-badge">Q22</span><span class="q-text">Des actions de récupération sont-elles mises en place dans votre structure ?</span></div>
+          <div class="opts" id="q22">
+            <div class="opt" onclick="pick('q22',this)"><div class="opt-dot"></div><span class="opt-text">Oui régulièrement</span></div>
+            <div class="opt" onclick="pick('q22',this)"><div class="opt-dot"></div><span class="opt-text">Oui parfois</span></div>
+            <div class="opt" onclick="pick('q22',this)"><div class="opt-dot"></div><span class="opt-text">Non</span></div>
+            <div class="opt" onclick="pick('q22',this)"><div class="opt-dot"></div><span class="opt-text">Je ne sais pas</span></div>
+          </div>
+        </div>
+
+        <div class="q-card">
+          <div class="q-header"><span class="q-badge">Q23</span><span class="q-text">Avez-vous déjà réduit ou arrêté l'entraînement à cause de la fatigue ?</span></div>
+          <div class="opts" id="q23">
+            <div class="opt" onclick="pick('q23',this)"><div class="opt-dot"></div><span class="opt-text">Oui plusieurs fois</span></div>
+            <div class="opt" onclick="pick('q23',this)"><div class="opt-dot"></div><span class="opt-text">Oui une fois</span></div>
+            <div class="opt" onclick="pick('q23',this)"><div class="opt-dot"></div><span class="opt-text">Non</span></div>
+            <div class="opt" onclick="pick('q23',this)"><div class="opt-dot"></div><span class="opt-text">J'aurais dû mais je ne l'ai pas fait</span></div>
+          </div>
+        </div>
+
+        <div class="q-card">
+          <div class="q-header"><span class="q-badge">Q24</span><span class="q-text">Dans quelle mesure êtes-vous accompagné·e sur la récupération ?</span></div>
+          <div class="q-scale-hint">1 = pas du tout · 5 = très bien accompagné·e</div>
+          <div class="scale-wrap">
+            <div class="scale-header-row"><span></span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div>
+            <div class="scale-items">
+              <div class="scale-row"><span class="scale-item-label">Accompagnement récupération</span><button class="s-btn" onclick="scl('q24',this)">1</button><button class="s-btn" onclick="scl('q24',this)">2</button><button class="s-btn" onclick="scl('q24',this)">3</button><button class="s-btn" onclick="scl('q24',this)">4</button><button class="s-btn" onclick="scl('q24',this)">5</button></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="nav-row">
+          <button class="btn-prev" onclick="goSec(2)">← Précédent</button>
+          <span class="step-info">4 / 7</span>
+          <button class="btn-next" onclick="goSec(4)">Suivant →</button>
+        </div>
+      </div>
+
+      <!-- ── SECTION 5 ── -->
+      <div class="section-block" id="sec4">
+        <div class="section-heading"><span class="sect-badge">Section 5 · Relation &amp; motivation</span></div>
+
+        <div class="q-card">
+          <div class="q-header"><span class="q-badge">Q25</span><span class="q-text">Vous sentez-vous écouté·e par votre coach ?</span></div>
+          <div class="q-scale-hint">1 = pas du tout · 5 = toujours</div>
+          <div class="scale-wrap">
+            <div class="scale-header-row"><span></span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div>
+            <div class="scale-items">
+              <div class="scale-row"><span class="scale-item-label">Sentiment d'écoute</span><button class="s-btn" onclick="scl('q25',this)">1</button><button class="s-btn" onclick="scl('q25',this)">2</button><button class="s-btn" onclick="scl('q25',this)">3</button><button class="s-btn" onclick="scl('q25',this)">4</button><button class="s-btn" onclick="scl('q25',this)">5</button></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="q-card">
+          <div class="q-header"><span class="q-badge">Q26</span><span class="q-text">Pouvez-vous donner votre avis sur l'entraînement ?</span></div>
+          <div class="opts" id="q26">
+            <div class="opt" onclick="pick('q26',this)"><div class="opt-dot"></div><span class="opt-text">Oui régulièrement</span></div>
+            <div class="opt" onclick="pick('q26',this)"><div class="opt-dot"></div><span class="opt-text">Parfois</span></div>
+            <div class="opt" onclick="pick('q26',this)"><div class="opt-dot"></div><span class="opt-text">Rarement</span></div>
+            <div class="opt" onclick="pick('q26',this)"><div class="opt-dot"></div><span class="opt-text">Jamais</span></div>
+          </div>
+        </div>
+
+        <div class="q-card">
+          <div class="q-header"><span class="q-badge">Q27</span><span class="q-text">En cas de difficulté, que se passe-t-il le plus souvent ?</span></div>
+          <div class="opts" id="q27">
+            <div class="opt" onclick="pick('q27',this)"><div class="opt-dot"></div><span class="opt-text">Adaptation de l'entraînement</span></div>
+            <div class="opt" onclick="pick('q27',this)"><div class="opt-dot"></div><span class="opt-text">Discussion sans changement réel</span></div>
+            <div class="opt" onclick="pick('q27',this)"><div class="opt-dot"></div><span class="opt-text">Rien ne change</span></div>
+            <div class="opt" onclick="pick('q27',this)"><div class="opt-dot"></div><span class="opt-text">Je gère seul·e</span></div>
+          </div>
+        </div>
+
+        <div class="q-card">
+          <div class="q-header"><span class="q-badge">Q28</span><span class="q-text">Qu'est-ce qui vous motive le plus ?</span></div>
+          <div class="q-multi-hint">2 réponses maximum</div>
+          <div class="opts" id="q28">
+            <div class="opt" onclick="multiPick('q28',this,2)"><div class="opt-dot sq"></div><span class="opt-text">Objectifs de performance</span></div>
+            <div class="opt" onclick="multiPick('q28',this,2)"><div class="opt-dot sq"></div><span class="opt-text">Progression personnelle</span></div>
+            <div class="opt" onclick="multiPick('q28',this,2)"><div class="opt-dot sq"></div><span class="opt-text">Plaisir du sport</span></div>
+            <div class="opt" onclick="multiPick('q28',this,2)"><div class="opt-dot sq"></div><span class="opt-text">Ambiance d'équipe</span></div>
+            <div class="opt" onclick="multiPick('q28',this,2)"><div class="opt-dot sq"></div><span class="opt-text">Reconnaissance du coach</span></div>
+            <div class="opt" onclick="multiPick('q28',this,2)"><div class="opt-dot sq"></div><span class="opt-text">Pression ou exigence</span></div>
+          </div>
+        </div>
+
+        <div class="nav-row">
+          <button class="btn-prev" onclick="goSec(3)">← Précédent</button>
+          <span class="step-info">5 / 7</span>
+          <button class="btn-next" onclick="goSec(5)">Suivant →</button>
+        </div>
+      </div>
+
+      <!-- ── SECTION 6 ── -->
+      <div class="section-block" id="sec5">
+        <div class="section-heading"><span class="sect-badge">Section 6 · Mental &amp; pression</span></div>
+
+        <div class="q-card">
+          <div class="q-header"><span class="q-badge">Q29</span><span class="q-text">Quelles sont vos principales sources de pression ?</span></div>
+          <div class="q-multi-hint">Plusieurs réponses possibles</div>
+          <div class="opts" id="q29">
+            <div class="opt" onclick="multiPick('q29',this)"><div class="opt-dot sq"></div><span class="opt-text">L'encadrement / mon coach</span></div>
+            <div class="opt" onclick="multiPick('q29',this)"><div class="opt-dot sq"></div><span class="opt-text">Mes attentes personnelles</span></div>
+            <div class="opt" onclick="multiPick('q29',this)"><div class="opt-dot sq"></div><span class="opt-text">Les sponsors ou financeurs</span></div>
+            <div class="opt" onclick="multiPick('q29',this)"><div class="opt-dot sq"></div><span class="opt-text">L'équipe ou mes coéquipiers</span></div>
+            <div class="opt" onclick="multiPick('q29',this)"><div class="opt-dot sq"></div><span class="opt-text">Les médias et réseaux sociaux</span></div>
+            <div class="opt" onclick="multiPick('q29',this)"><div class="opt-dot sq"></div><span class="opt-text">Autre</span></div>
+            <div class="opt" onclick="multiPick('q29',this)"><div class="opt-dot sq"></div><span class="opt-text">Aucune pression particulière</span></div>
+          </div>
+        </div>
+
+        <div class="q-card">
+          <div class="q-header"><span class="q-badge">Q30</span><span class="q-text">Sur les 6 derniers mois, avez-vous ressenti une fatigue mentale liée à votre pratique sportive ?</span></div>
+          <div class="opts" id="q30">
+            <div class="opt" onclick="pick('q30',this)"><div class="opt-dot"></div><span class="opt-text">Oui</span></div>
+            <div class="opt" onclick="pick('q30',this)"><div class="opt-dot"></div><span class="opt-text">Non</span></div>
+          </div>
+        </div>
+
+        <div class="q-card">
+          <div class="q-header"><span class="q-badge">Q31</span><span class="q-text">Dans votre pratique, la recherche de performance prend-elle le pas sur votre bien-être ?</span></div>
+          <div class="q-scale-hint">1 = jamais · 5 = toujours</div>
+          <div class="scale-wrap">
+            <div class="scale-header-row"><span></span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div>
+            <div class="scale-items">
+              <div class="scale-row"><span class="scale-item-label">Performance vs bien-être</span><button class="s-btn" onclick="scl('q31',this)">1</button><button class="s-btn" onclick="scl('q31',this)">2</button><button class="s-btn" onclick="scl('q31',this)">3</button><button class="s-btn" onclick="scl('q31',this)">4</button><button class="s-btn" onclick="scl('q31',this)">5</button></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="q-card">
+          <div class="q-header"><span class="q-badge">Q32</span><span class="q-text">Votre structure dispose-t-elle d'un suivi psychologique ou d'un accompagnement en préparation mentale ?</span></div>
+          <div class="opts" id="q32" data-cond="q32b-wrap" data-cond-vals="Non|Je ne sais pas">
+            <div class="opt" onclick="pick('q32',this)"><div class="opt-dot"></div><span class="opt-text">Oui, structuré et régulier</span></div>
+            <div class="opt" onclick="pick('q32',this)"><div class="opt-dot"></div><span class="opt-text">Oui, ponctuel ou informel</span></div>
+            <div class="opt" onclick="pick('q32',this)"><div class="opt-dot"></div><span class="opt-text">Non</span></div>
+            <div class="opt" onclick="pick('q32',this)"><div class="opt-dot"></div><span class="opt-text">Je ne sais pas</span></div>
+          </div>
+          <div class="cond-wrap" id="q32b-wrap">
+            <div class="cond-label">Si Non ou Je ne sais pas</div>
+            <div class="q-header" style="margin-bottom:8px"><span class="q-badge cond">Q32b</span><span class="q-text" style="font-size:13.5px">Seriez-vous intéressé·e par ce type d'accompagnement ?</span></div>
+            <div class="cond-opts" id="q32b">
+              <div class="cond-opt" onclick="condPick('q32b',this)"><div class="cond-opt-dot"></div><span class="cond-opt-text">Oui</span></div>
+              <div class="cond-opt" onclick="condPick('q32b',this)"><div class="cond-opt-dot"></div><span class="cond-opt-text">Peut-être</span></div>
+              <div class="cond-opt" onclick="condPick('q32b',this)"><div class="cond-opt-dot"></div><span class="cond-opt-text">Non</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="nav-row">
+          <button class="btn-prev" onclick="goSec(4)">← Précédent</button>
+          <span class="step-info">6 / 7</span>
+          <button class="btn-next" onclick="goSec(6)">Suivant →</button>
+        </div>
+      </div>
+
+      <!-- ── SECTION 7 ── -->
+      <div class="section-block" id="sec6">
+        <div class="section-heading"><span class="sect-badge">Section 7 · Besoins &amp; satisfaction</span></div>
+
+        <div class="q-card">
+          <div class="q-header"><span class="q-badge">Q33</span><span class="q-text">Quelles sont vos principales difficultés aujourd'hui ?</span></div>
+          <div class="q-multi-hint">2 réponses maximum</div>
+          <div class="opts" id="q33">
+            <div class="opt" onclick="multiPick('q33',this,2)"><div class="opt-dot sq"></div><span class="opt-text">Stress</span></div>
+            <div class="opt" onclick="multiPick('q33',this,2)"><div class="opt-dot sq"></div><span class="opt-text">Fatigue ou récupération</span></div>
+            <div class="opt" onclick="multiPick('q33',this,2)"><div class="opt-dot sq"></div><span class="opt-text">Organisation des entraînements</span></div>
+            <div class="opt" onclick="multiPick('q33',this,2)"><div class="opt-dot sq"></div><span class="opt-text">Relation avec le coach</span></div>
+            <div class="opt" onclick="multiPick('q33',this,2)"><div class="opt-dot sq"></div><span class="opt-text">Manque de suivi personnalisé</span></div>
+            <div class="opt" onclick="multiPick('q33',this,2)"><div class="opt-dot sq"></div><span class="opt-text">Pression des résultats</span></div>
+          </div>
+        </div>
+
+        <div class="q-card">
+          <div class="q-header"><span class="q-badge">Q34</span><span class="q-text">Globalement, êtes-vous satisfait·e de votre encadrement ?</span></div>
+          <div class="q-scale-hint">1 = pas du tout · 5 = très satisfait·e</div>
+          <div class="scale-wrap">
+            <div class="scale-header-row"><span></span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div>
+            <div class="scale-items">
+              <div class="scale-row"><span class="scale-item-label">Satisfaction encadrement</span><button class="s-btn" onclick="scl('q34',this)">1</button><button class="s-btn" onclick="scl('q34',this)">2</button><button class="s-btn" onclick="scl('q34',this)">3</button><button class="s-btn" onclick="scl('q34',this)">4</button><button class="s-btn" onclick="scl('q34',this)">5</button></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="q-card">
+          <div class="q-header"><span class="q-badge">Q35</span><span class="q-text">Pensez-vous que votre bien-être est suffisamment pris en compte ?</span></div>
+          <div class="q-scale-hint">1 = pas du tout · 5 = totalement</div>
+          <div class="scale-wrap">
+            <div class="scale-header-row"><span></span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div>
+            <div class="scale-items">
+              <div class="scale-row"><span class="scale-item-label">Prise en compte du bien-être</span><button class="s-btn" onclick="scl('q35',this)">1</button><button class="s-btn" onclick="scl('q35',this)">2</button><button class="s-btn" onclick="scl('q35',this)">3</button><button class="s-btn" onclick="scl('q35',this)">4</button><button class="s-btn" onclick="scl('q35',this)">5</button></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="q-card">
+          <div class="q-header"><span class="q-badge">Q36</span><span class="q-text">Seriez-vous favorable à un accompagnement externe pour améliorer votre performance et votre bien-être ?</span></div>
+          <div class="opts" id="q36" data-cond="q36b-wrap" data-cond-vals="Oui|Peut-être">
+            <div class="opt" onclick="pick('q36',this)"><div class="opt-dot"></div><span class="opt-text">Oui</span></div>
+            <div class="opt" onclick="pick('q36',this)"><div class="opt-dot"></div><span class="opt-text">Peut-être</span></div>
+            <div class="opt" onclick="pick('q36',this)"><div class="opt-dot"></div><span class="opt-text">Non</span></div>
+          </div>
+          <div class="cond-wrap" id="q36b-wrap">
+            <div class="cond-label">Si Oui ou Peut-être</div>
+            <div class="q-header" style="margin-bottom:8px"><span class="q-badge cond">Q36b</span><span class="q-text" style="font-size:13.5px">Quel type d'accompagnement vous intéresserait le plus ?</span></div>
+            <div class="cond-opts" id="q36b">
+              <div class="cond-opt" onclick="condPick('q36b',this)"><div class="cond-opt-dot"></div><span class="cond-opt-text">Préparation mentale</span></div>
+              <div class="cond-opt" onclick="condPick('q36b',this)"><div class="cond-opt-dot"></div><span class="cond-opt-text">Suivi individualisé</span></div>
+              <div class="cond-opt" onclick="condPick('q36b',this)"><div class="cond-opt-dot"></div><span class="cond-opt-text">Optimisation de la performance</span></div>
+              <div class="cond-opt" onclick="condPick('q36b',this)"><div class="cond-opt-dot"></div><span class="cond-opt-text">Ateliers ou stages</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="nav-row">
+          <button class="btn-prev" onclick="goSec(5)">← Précédent</button>
+          <span class="step-info">7 / 7</span>
+          <button class="btn-submit" onclick="submitForm()">Envoyer mes réponses →</button>
+        </div>
+      </div>
+
+      <!-- ── MERCI ── -->
+      <div class="thanks-screen" id="thanks">
+        <div class="thanks-icon-wrap">
+          <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+        </div>
+        <h2>Merci pour votre participation !</h2>
+        <p>Vos réponses ont été enregistrées localement et contribuent à notre recherche terrain sur la performance durable dans le sport. Elles seront analysées de manière anonyme dans le cadre du projet OLYMPE.</p>
+        <button class="btn-export-csv" onclick="exportCSV()">
+          <svg viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+          Télécharger mes réponses (.csv)
+        </button>
+      </div>
+
+    </div><!-- /card-body -->
+
+    <!-- Footer -->
+    <div class="card-footer">
+      <span class="footer-brand">OLYMPE · 2025</span>
+      <span class="footer-privacy">
+        <svg viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
+        Réponses anonymes · stockées localement
+      </span>
+    </div>
+  </div><!-- /form-wrap -->
+
+  <!-- PANNEAU ADMIN -->
+  <div class="admin-panel" id="admin-panel">
+    <div class="admin-header">
+      <h3>Panneau d'analyse — Réponses collectées</h3>
+      <div class="admin-actions">
+        <button class="btn-admin btn-export" onclick="exportAllCSV()">Exporter tout (.csv)</button>
+        <button class="btn-admin btn-clear" onclick="clearAll()">Vider les données</button>
+      </div>
+    </div>
+    <div class="admin-body">
+      <div class="admin-stats">
+        <div class="stat-card"><div class="stat-val" id="stat-total">0</div><div class="stat-lbl">Réponses</div></div>
+        <div class="stat-card"><div class="stat-val" id="stat-today">0</div><div class="stat-lbl">Aujourd'hui</div></div>
+        <div class="stat-card"><div class="stat-val" id="stat-complete">0%</div><div class="stat-lbl">Taux complet</div></div>
+      </div>
+      <div class="responses-list" id="responses-list">
+        <div class="no-data">
+          <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 3c1.93 0 3.5 1.57 3.5 3.5S13.93 13 12 13s-3.5-1.57-3.5-3.5S10.07 6 12 6zm7 13H5v-.23c0-.62.28-1.2.76-1.58C7.47 15.82 9.64 15 12 15s4.53.82 6.24 2.19c.48.38.76.97.76 1.58V19z"/></svg>
+          Aucune réponse enregistrée pour le moment.<br>Les réponses apparaîtront ici après chaque soumission.
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<script>
+var curSec = 0;
+var answers = {};
+var scales = {};
+var condAnswers = {};
+var allResponses = JSON.parse(localStorage.getItem('olympe_responses') || '[]');
+var currentResponse = {};
+
+var sectionNames = ['Profil','Suivi & performance','Amélioration continue','Récupération','Relation & motivation','Mental & pression','Besoins & satisfaction'];
+
+function goSec(n) {
+  document.getElementById('sec'+curSec).classList.remove('active');
+  document.querySelectorAll('.nav-tab')[curSec].classList.remove('active');
+  document.querySelectorAll('.nav-tab')[curSec].classList.add('done');
+  curSec = n;
+  document.getElementById('sec'+curSec).classList.add('active');
+  document.querySelectorAll('.nav-tab')[curSec].classList.add('active');
+  document.querySelectorAll('.nav-tab')[curSec].classList.remove('done');
+  var pct = Math.round((curSec / 7) * 100);
+  document.getElementById('pbar').style.width = pct + '%';
+  document.getElementById('prog-section').textContent = 'Section '+(curSec+1)+' — '+sectionNames[curSec];
+  document.getElementById('prog-count').textContent = (curSec+1)+' / 7';
+  window.scrollTo(0, 0);
+}
+
+function pick(gid, el) {
+  var grp = document.getElementById(gid);
+  grp.querySelectorAll('.opt').forEach(function(o){ o.classList.remove('sel'); });
+  el.classList.add('sel');
+  answers[gid] = el.querySelector('.opt-text').textContent.trim();
+  var condId = grp.dataset.cond;
+  if (condId) {
+    var vals = grp.dataset.condVals.split('|');
+    document.getElementById(condId).classList.toggle('show', vals.includes(answers[gid]));
+  }
+}
+
+function multiPick(gid, el, max) {
+  var grp = document.getElementById(gid);
+  if (el.classList.contains('sel')) {
+    el.classList.remove('sel');
+  } else {
+    var sels = grp.querySelectorAll('.opt.sel');
+    if (max && sels.length >= max) return;
+    el.classList.add('sel');
+  }
+  answers[gid] = Array.from(grp.querySelectorAll('.opt.sel')).map(function(o){ return o.querySelector('.opt-text').textContent.trim(); });
+}
+
+function condPick(gid, el) {
+  var grp = document.getElementById(gid);
+  grp.querySelectorAll('.cond-opt').forEach(function(o){ o.classList.remove('sel'); });
+  el.classList.add('sel');
+  condAnswers[gid] = el.querySelector('.cond-opt-text').textContent.trim();
+}
+
+function scl(key, btn) {
+  var row = btn.closest('.scale-row');
+  row.querySelectorAll('.s-btn').forEach(function(b){ b.classList.remove('sel'); });
+  btn.classList.add('sel');
+  scales[key] = parseInt(btn.textContent.trim());
+}
+
+function submitForm() {
+  var submitBtn = document.querySelector('.btn-submit');
+  if (submitBtn) submitBtn.disabled = true;
+
+  // Show loading overlay
+  document.getElementById('send-overlay').classList.add('show');
+  document.getElementById('send-loading').style.display = 'block';
+  document.getElementById('send-success').style.display = 'none';
+  document.getElementById('send-error').style.display = 'none';
+
+  var resp = {
+    id: 'R' + String(allResponses.length + 1).padStart(3,'0'),
+    date: new Date().toLocaleString('fr-FR'),
+    timestamp: Date.now(),
+    answers: Object.assign({}, answers),
+    condAnswers: Object.assign({}, condAnswers),
+    scales: Object.assign({}, scales)
+  };
+  allResponses.push(resp);
+  localStorage.setItem('olympe_responses', JSON.stringify(allResponses));
+  currentResponse = resp;
+  updateAdmin();
+
+  // ── Build SheetDB row ──
+  // Each key = exact column header in your Google Sheet
+  var av = resp.answers;
+  var sc = resp.scales;
+  var cd = resp.condAnswers;
+
+  var sheetRow = {
+    'ID':                         resp.id,
+    'Date':                       resp.date,
+    'Genre':                      av.q1  || '',
+    'Tranche age':                av.q2  || '',
+    'Discipline':                 av.q3  || '',
+    'Niveau':                     av.q4  || '',
+    'Anciennete sport':           av.q5  || '',
+    'Heures semaine':             av.q6  || '',
+    'Activite principale':        av.q7  || '',
+    'Anciennete structure':       av.q8  || '',
+    'Staff complet':              av.q9  || '',
+    'Individuel ou equipe':       av.q10 || '',
+    'Objectifs definis':          av.q11 || '',
+    'Retours performances':       av.q12 || '',
+    'Q12b probleme':              cd.q12b || '',
+    'Outils suivi':               Array.isArray(av.q13) ? av.q13.join(' / ') : (av.q13 || ''),
+    'Frequence analyse':          av.q14 || '',
+    'Importance prepa physique':  sc.q15a || '',
+    'Importance prepa mentale':   sc.q15b || '',
+    'Importance orga entrainements': sc.q15c || '',
+    'Importance coaching':        sc.q15d || '',
+    'Leviers amelioration':       Array.isArray(av.q16) ? av.q16.join(' / ') : (av.q16 || ''),
+    'Reaction coach echec':       av.q17 || '',
+    'Implication decisions':      av.q18 || '',
+    'Recuperation suffisante':    av.q19 || '',
+    'Fatigue importante':         av.q20 || '',
+    'Signes fatigue':             Array.isArray(av.q21) ? av.q21.join(' / ') : (av.q21 || ''),
+    'Actions recuperation':       av.q22 || '',
+    'Arret fatigue':              av.q23 || '',
+    'Accompagnement recuperation': sc.q24 || '',
+    'Ecoute coach':               sc.q25 || '',
+    'Avis entrainement':          av.q26 || '',
+    'En cas difficulte':          av.q27 || '',
+    'Sources motivation':         Array.isArray(av.q28) ? av.q28.join(' / ') : (av.q28 || ''),
+    'Sources pression':           Array.isArray(av.q29) ? av.q29.join(' / ') : (av.q29 || ''),
+    'Fatigue mentale 6 mois':     av.q30 || '',
+    'Perf vs bien etre':          sc.q31 || '',
+    'Suivi psychologique':        av.q32 || '',
+    'Q32b interet prepa mentale': cd.q32b || '',
+    'Difficultes principales':    Array.isArray(av.q33) ? av.q33.join(' / ') : (av.q33 || ''),
+    'Satisfaction encadrement':   sc.q34 || '',
+    'Bien etre pris en compte':   sc.q35 || '',
+    'Interet accompagnement ext': av.q36 || '',
+    'Q36b type accompagnement':   cd.q36b || ''
+  };
+
+  // ── POST to SheetDB via XMLHttpRequest (contourne les problèmes CORS/fetch) ──
+  var payload = JSON.stringify({ data: [sheetRow] });
+  var xhr = new XMLHttpRequest();
+  xhr.open('POST', SHEETDB_API, true);
+  xhr.setRequestHeader('Content-Type', 'application/json');
+  xhr.timeout = 15000;
+
+  xhr.onreadystatechange = function() {
+    if (xhr.readyState !== 4) return;
+    document.getElementById('send-loading').style.display = 'none';
+
+    if (xhr.status === 200 || xhr.status === 201) {
+      // ✅ Succès
+      document.getElementById('send-success').style.display = 'block';
+      setTimeout(function() {
+        document.getElementById('send-overlay').classList.remove('show');
+        showFormDone();
+      }, 2200);
+    } else {
+      // ❌ Erreur HTTP
+      var raw = xhr.responseText || '';
+      document.getElementById('send-error').style.display = 'block';
+      document.getElementById('send-error-msg').textContent =
+        'Erreur ' + xhr.status + ' — les réponses sont sauvegardées localement.';
+      document.getElementById('send-error-detail').textContent =
+        raw.substring(0, 150);
+      showFormDone();
+    }
+  };
+
+  xhr.onerror = function() {
+    document.getElementById('send-loading').style.display = 'none';
+    document.getElementById('send-error').style.display = 'block';
+    document.getElementById('send-error-msg').textContent =
+      'Erreur réseau. Vérifiez votre connexion internet. Réponses sauvegardées localement.';
+    document.getElementById('send-error-detail').textContent =
+      'API : ' + SHEETDB_API;
+    showFormDone();
+  };
+
+  xhr.ontimeout = function() {
+    document.getElementById('send-loading').style.display = 'none';
+    document.getElementById('send-error').style.display = 'block';
+    document.getElementById('send-error-msg').textContent =
+      'Délai dépassé (15s). Réessayez ou exportez depuis le panneau ci-dessous.';
+    showFormDone();
+  };
+
+  xhr.send(payload);
+}
+
+function showFormDone() {
+  document.querySelectorAll('.section-block').forEach(function(s){ s.classList.remove('active'); });
+  document.getElementById('pbar').style.width = '100%';
+  document.getElementById('prog-section').textContent = 'Terminé — Merci !';
+  document.getElementById('prog-count').textContent = '7 / 7';
+  document.getElementById('thanks').classList.add('show');
+  document.querySelectorAll('.nav-tab').forEach(function(t){ t.classList.add('done'); t.classList.remove('active'); });
+}
+
+function closeOverlay() {
+  document.getElementById('send-overlay').classList.remove('show');
+  showFormDone();
+}
+
+function buildCSVRow(resp) {
+  var labelMap = {
+    q1:'Genre',q2:'Tranche âge',q3:'Discipline',q4:'Niveau',q5:'Ancienneté sport',
+    q6:'Heures/semaine',q7:'Activité principale',q8:'Ancienneté structure',q9:'Staff complet',q10:'Individuel/Équipe',
+    q11:'Objectifs définis',q12:'Retours perf.',q13:'Outils suivi',q14:'Fréquence analyse',
+    q16:'Leviers amélioration',q17:'Réaction coach échec',q18:'Implication décisions',
+    q19:'Récupération suffisante',q20:'Fatigue importante',q21:'Signes fatigue',q22:'Actions récupération',q23:'Arrêt fatigue',
+    q26:'Avis entraînement',q27:'En cas difficulté',q28:'Sources motivation',
+    q29:'Sources pression',q30:'Fatigue mentale 6 mois',
+    q33:'Difficultés principales',q36:'Intérêt accompagnement ext.'
+  };
+  var scaleMap = {
+    q15a:'Importance prépa physique',q15b:'Importance prépa mentale',q15c:'Importance orga entraîn.',q15d:'Importance coaching',
+    q24:'Accompagnement récupération',q25:'Écoute coach',q31:'Perf vs bien-être',q34:'Satisfaction encadrement',q35:'Bien-être pris en compte'
+  };
+  var condMap = { q12b:'Q12b — Retours problématiques',q32b:'Q32b — Intérêt prépa mentale',q36b:'Q36b — Type accompagnement' };
+
+  var row = [resp.id, resp.date];
+  Object.keys(labelMap).forEach(function(k){
+    var v = resp.answers[k];
+    row.push(Array.isArray(v) ? v.join(' / ') : (v||''));
+  });
+  Object.keys(scaleMap).forEach(function(k){ row.push(resp.scales[k]||''); });
+  Object.keys(condMap).forEach(function(k){ row.push(resp.condAnswers[k]||''); });
+  return row;
+}
+
+function buildCSVHeaders() {
+  return ['ID','Date','Genre','Tranche âge','Discipline','Niveau','Ancienneté sport','Heures/semaine','Activité principale',
+    'Ancienneté structure','Staff complet','Individuel/Équipe','Objectifs définis','Retours perf.','Outils suivi',
+    'Fréquence analyse','Leviers amélioration','Réaction coach échec','Implication décisions',
+    'Récupération suffisante','Fatigue importante','Signes fatigue','Actions récupération','Arrêt fatigue',
+    'Avis entraînement','En cas difficulté','Sources motivation','Sources pression','Fatigue mentale 6 mois',
+    'Difficultés principales','Intérêt accompagnement ext.',
+    'Importance prépa physique','Importance prépa mentale','Importance orga entraîn.','Importance coaching',
+    'Accompagnement récupération','Écoute coach','Perf vs bien-être','Satisfaction encadrement','Bien-être pris en compte',
+    'Q12b — Retours problématiques','Q32b — Intérêt prépa mentale','Q36b — Type accompagnement'];
+}
+
+function exportCSV() {
+  if (!currentResponse.id) return;
+  var rows = [buildCSVHeaders(), buildCSVRow(currentResponse)];
+  downloadCSV(rows, 'OLYMPE_reponse_'+currentResponse.id+'.csv');
+}
+
+function exportAllCSV() {
+  if (!allResponses.length) { alert('Aucune réponse à exporter.'); return; }
+  var rows = [buildCSVHeaders()];
+  allResponses.forEach(function(r){ rows.push(buildCSVRow(r)); });
+  downloadCSV(rows, 'OLYMPE_toutes_reponses.csv');
+}
+
+function downloadCSV(rows, filename) {
+  var csv = rows.map(function(r){
+    return r.map(function(c){ return '"'+String(c).replace(/"/g,'""')+'"'; }).join(',');
+  }).join('\n');
+  var bom = '\uFEFF';
+  var blob = new Blob([bom+csv], {type:'text/csv;charset=utf-8'});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url; a.download = filename; a.click();
+  URL.revokeObjectURL(url);
+}
+
+function clearAll() {
+  if (!confirm('Supprimer toutes les réponses enregistrées ? Cette action est irréversible.')) return;
+  allResponses = [];
+  localStorage.removeItem('olympe_responses');
+  updateAdmin();
+}
+
+function updateAdmin() {
+  document.getElementById('stat-total').textContent = allResponses.length;
+  var today = new Date().toLocaleDateString('fr-FR');
+  var todayCount = allResponses.filter(function(r){ return r.date.startsWith(today.split('/').reverse().join('/')||today); }).length;
+  var todayAlt = allResponses.filter(function(r){ return r.date.includes(today); }).length;
+  document.getElementById('stat-today').textContent = Math.max(todayCount, todayAlt);
+  var complete = allResponses.length > 0 ? Math.round((allResponses.filter(function(r){ return Object.keys(r.answers).length >= 20; }).length / allResponses.length)*100) : 0;
+  document.getElementById('stat-complete').textContent = complete + '%';
+  var list = document.getElementById('responses-list');
+  if (!allResponses.length) {
+    list.innerHTML = '<div class="no-data"><svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 3c1.93 0 3.5 1.57 3.5 3.5S13.93 13 12 13s-3.5-1.57-3.5-3.5S10.07 6 12 6zm7 13H5v-.23c0-.62.28-1.2.76-1.58C7.47 15.82 9.64 15 12 15s4.53.82 6.24 2.19c.48.38.76.97.76 1.58V19z"/></svg>Aucune réponse enregistrée pour le moment.</div>';
+    return;
+  }
+  list.innerHTML = allResponses.slice().reverse().map(function(r){
+    var preview = [r.answers.q1, r.answers.q3, r.answers.q4].filter(Boolean).join(' · ');
+    return '<div class="resp-item" onclick="exportOneCSV(\''+r.id+'\')">' +
+      '<div class="resp-meta"><span class="resp-id">'+r.id+'</span><span class="resp-date">'+r.date+'</span></div>' +
+      '<div class="resp-preview">'+(preview||'Cliquer pour exporter')+'</div>' +
+      '</div>';
+  }).join('');
+}
+
+function exportOneCSV(id) {
+  var resp = allResponses.find(function(r){ return r.id === id; });
+  if (!resp) return;
+  var rows = [buildCSVHeaders(), buildCSVRow(resp)];
+  downloadCSV(rows, 'OLYMPE_'+id+'.csv');
+}
+
+document.querySelectorAll('.nav-tab').forEach(function(tab) {
+  tab.addEventListener('click', function(){
+    var idx = parseInt(tab.dataset.idx);
+    goSec(idx);
+  });
+});
+
+updateAdmin();
+</script>
+</body>
+</html>
